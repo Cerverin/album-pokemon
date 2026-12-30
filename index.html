@@ -87,12 +87,14 @@ dialog p{margin-block:6px;color:var(--mut)}dialog label{display:block;font-weigh
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const GH={o:'Cerverin',r:'album-pokemon'},RAW=`https://raw.githubusercontent.com/${GH.o}/${GH.r}/datos`;
-const HOY30='2026-12-30',A30=['30th','30th-c','mep-30','m26'],COL={'30th':'#ffd93b','30th-c':'#ff8f63','mep-30':'#cba6f0','m26':'#7cc4f5',otros:'#c3ccd3',sellado:'#6fdc8c'};
+const HOY30='2026-12-30',A30=['30th','30th-s','30th-c','mep-30','m26'],COL={'30th':'#ffd93b','30th-s':'#f5a8cf','30th-c':'#ff8f63','mep-30':'#cba6f0','m26':'#7cc4f5',otros:'#c3ccd3',sellado:'#6fdc8c'};
 const eur=v=>v.toLocaleString('es-ES',{style:'currency',currency:'EUR'}),plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const F={Grass:'#8fd16a',Fire:'#ff8f63',Water:'#7cc4f5',Lightning:'#ffd93b',Psychic:'#cba6f0',Fighting:'#e3a570',Darkness:'#9aa2b8',Metal:'#c3ccd3',Dragon:'#d9bc55',Fairy:'#f5a8cf',Colorless:'#e4ddd0',Trainer:'#a9d6cb',Energy:'#d6d2da',Pokemon:'#e4ddd0'};
 const RA={common:'Común',uncommon:'Infrecuente',rare:'Rara','double rare':'Doble rara','ultra rare':'Ultra rara','secret rare':'Secreta','holo rare':'Rara holo','rare holo':'Rara holo','illustration rare':'Ilustración rara','special illustration rare':'Ilustración especial rara','hyper rare':'Hiperrara','mega hyper rare':'Megahiperrara','pikachu rare':'Pikachu rara','futuristic rare':'Futurista rara','rgb rare':'Rara RGB','classic collection':'Colección Clásica','shiny rare':'Variocolor rara','amazing rare':'Asombrosa','radiant rare':'Radiante',promo:'Promo'};
 // Estado: srv = lo guardado en la base; dirty = cambios aún sin guardar
 let sets=[],cards=[],by=new Map,idx=new Map,srv=new Map,dirty=new Map,busy=new Set,timers={},db=null,live=false,view='',S=null,filt='todas',sort='num',find='',loaded=false,cur=null,undo=null,tt,hist=new Map,dias=[],per=30,assets=null,ro=true,puede=null,copiaOk=false;
+// La expansión se guarda como «30th», pero se enseña en dos bloques: 1-128 y 129-158
+const grupo=c=>c[0]==='30th'&&+c[1]>128?'30th-s':c[0],setDe=c=>sets.find(s=>s.id===grupo(c));
 const id=c=>c[0]+'/'+c[1],num=c=>c[7]||c[1],slug=s=>'set-'+s.replace(/\./g,'-');
 const rec=c=>({...(srv.get(c[0])?.[c[1]]),...(dirty.get(c[0])?.[c[1]])});
 const qty=c=>rec(c).q||0,last=c=>{const h=hist.get(id(c));return h?h[h.length-1][1]:c[6]??null},price=c=>rec(c).p??last(c);
@@ -106,9 +108,9 @@ function chg(c,n=per){if(rec(c).p!=null)return null;const h=hist.get(id(c));if(!
   if(n){const lim=mas(dias[dias.length-1],-n+Math.max(2,Math.round(n/4)));for(const x of h)if(x[0]<=lim)r=x}else r=h[0];
   return !r||r===u||!r[1]?null:{a:r[1],b:u[1],p:(u[1]/r[1]-1)*100}}
 const pct=v=>{const t=Math.abs(v)<.05;return `<span class="pc ${t?'eq':v>0?'up':'dn'}">${t?'= ':v>0?'▲ +':'▼ −'}${Math.abs(v).toLocaleString('es-ES',{maximumFractionDigits:1})} %</span>`},cam=c=>{const x=chg(c);return x?pct(x.p):'<span class="eq">sin histórico</span>'};
-const nom=s=>s.n+(s.a&&!['30th-c','30th-rgb','mep-30'].includes(s.id)?' ('+s.a+')':'');
+const nom=s=>s.n+(s.a&&!['30th','30th-s','30th-c','30th-rgb','mep-30'].includes(s.id)?' ('+s.a+')':'');
 function stats(L){let r={v:0,u:0,c:0,r:0,miss:0,mv:0,np:0,mn:0};for(const c of L){const q=qty(c),p=price(c);if(q){r.u++;r.c+=q;r.r+=q-1;p==null?r.np++:r.v+=p*q}else{r.miss++;p==null?r.mn++:r.mv+=p}}return r}
-const tengo=()=>[...srv.keys(),...dirty.keys()].filter((k,i,a)=>a.indexOf(k)===i&&by.has(k)&&by.get(k).some(c=>qty(c)>0));
+const tengo=()=>[...srv.keys(),...dirty.keys()].flatMap(k=>k==='30th'?[k,'30th-s']:[k]).filter((k,i,a)=>a.indexOf(k)===i&&by.has(k)&&by.get(k).some(c=>qty(c)>0));
 const mine=()=>tengo().filter(k=>k!=='sellado'&&by.has(k)&&by.get(k).some(c=>qty(c)>0));
 function msg(t,bad){$('msg').textContent=t||'';$('msg').hidden=!t;$('msg').className='w0'+(bad?' bad':'')}
 function toast(t,u){const e=$('toast');e.hidden=false;e.firstElementChild.textContent=t;e.lastElementChild.hidden=!u;undo=u||null;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,u?9000:3500)}
@@ -136,7 +138,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const s
 
 const FOT=new Set(['30th-c/001', '30th-c/014', '30th-c/015', '30th-c/016', '30th-c/018', '30th-c/021', '30th/054', '30th/066', '30th/129', '30th/130', '30th/136', '30th/137', '30th/138', '30th/140', '30th/145', 'mep-30/109', 'mep-30/110']),foto=c=>{const f=rec(c).f;return f===''?'':f?(/^[\w-]+$/.test(f)?`${RAW}/fotos/${f}.jpg`:''):FOT.has(id(c))?'fotos/'+c[0]+'_'+c[1]+'.jpg':''};
 const aprox=c=>(c[0]==='mep-30'||c[0]==='m26')&&rec(c).p==null;
-function tile(c,withSet){return `<div class="c" data-k="${esc(id(c))}" style="--f:${F[c[4]]||'#e4ddd0'}"><button class="o" aria-label="Detalle de ${esc(c[2])} ${esc(num(c))}"><span class="n">${esc(num(c))}</span><span class="m">${esc(c[2])}</span>${withSet?`<span class="s">${esc(sets.find(s=>s.id===c[0]).n)}</span>`:''}<span class="p"></span></button><div class="q"><button data-a="-1" aria-label="Quitar una copia">−</button><output></output><button data-a="1" aria-label="Añadir una copia">+</button></div></div>`}
+function tile(c,withSet){return `<div class="c" data-k="${esc(id(c))}" style="--f:${F[c[4]]||'#e4ddd0'}"><button class="o" aria-label="Detalle de ${esc(c[2])} ${esc(num(c))}"><span class="n">${esc(num(c))}</span><span class="m">${esc(c[2])}</span>${withSet?`<span class="s">${esc(setDe(c).n)}</span>`:''}<span class="p"></span></button><div class="q"><button data-a="-1" aria-label="Quitar una copia">−</button><output></output><button data-a="1" aria-label="Añadir una copia">+</button></div></div>`}
 function paint(){for(const e of document.querySelectorAll('.c')){const c=idx.get(e.dataset.k),q=qty(c),p=price(c),u=foto(c);let g=e.querySelector('img');
   if(u){if(!g){g=new Image;g.alt='';g.loading='lazy';g.onerror=()=>{g.remove();e.classList.remove('im')};e.querySelector('.o').prepend(g)}if(g.getAttribute('src')!==u)g.src=u}else if(g)g.remove();e.classList.toggle('im',!!u);
   e.classList.toggle('no',!q);e.classList.toggle('rep',q>1);e.classList.toggle('foil',q>0&&p>=10);if(q>1)e.dataset.r='+'+(q-1);
@@ -149,7 +151,7 @@ const grid=(L,w,no)=>L.length?`<div class="grid">${L.slice(0,400).map(c=>tile(c,
 const match=(c,t)=>{const w=plain(t).split(/\s+/).filter(Boolean),h=plain(c[2]+' '+num(c)+' '+c[1].replace(/^0+/,''));return w.every(x=>h.includes(x))};
 
 const fecha=f=>{const [y,m,d]=f.split('-');return `${+d}/${+m}/${y.slice(2)}`};
-const topRow=(c,n)=>`<button class="top" data-c="${esc(id(c))}" style="--f:${F[c[4]]||'#e4ddd0'}"><em>${foto(c)?`<img src="${esc(foto(c))}" alt="">`:n}</em><b>${esc(c[2])}</b><i>${aprox(c)?'≈ ':''}${eur(price(c))}</i><small>${esc(c[0]==='sellado'?'Sellado':sets.find(s=>s.id===c[0]).n+' · '+num(c))}${qty(c)>1?' · tienes '+qty(c):''}</small><small>${cam(c)}</small></button>`;
+const topRow=(c,n)=>`<button class="top" data-c="${esc(id(c))}" style="--f:${F[c[4]]||'#e4ddd0'}"><em>${foto(c)?`<img src="${esc(foto(c))}" alt="">`:n}</em><b>${esc(c[2])}</b><i>${aprox(c)?'≈ ':''}${eur(price(c))}</i><small>${esc(c[0]==='sellado'?'Sellado':setDe(c).n+' · '+num(c))}${qty(c)>1?' · tienes '+qty(c):''}</small><small>${cam(c)}</small></button>`;
 function selTxt(){const L=by.get('sellado').filter(qty);let v=0,k=0,vk=0,n=0;for(const c of L){const q=qty(c),p=price(c)||0,r=rec(c).k;v+=p*q;n+=q;if(r!=null){k+=r*q;vk+=p*q}}
   return `Tienes <strong>${n} ${n===1?'producto':'productos'}</strong> por valor de <strong>${eur(v)}</strong>.`+(k?` Frente a lo que pagaste (${eur(k)}): <strong>${eur(vk-k)}</strong> ${pct((vk/k-1)*100)}`:ro?'':' Toca un producto para apuntar lo que pagaste y ver tu ganancia.')}
 function resumen(e){
@@ -212,11 +214,11 @@ $('main').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   else if(b.dataset.f){filt=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>{const o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});body()}
   else if(b.id==='fill'){$('dfT').value='';info();$('df').showModal()}
   else if(b.id==='lf')list('Me faltan: '+S.n,by.get(S.id).filter(c=>!qty(c)).map(c=>num(c)+' '+c[2]));
-  else if(b.id==='lr')list('Repetidas',(S?by.get(S.id):mine().flatMap(k=>by.get(k))).filter(c=>qty(c)>1).map(c=>`${num(c)} ${c[2]}${S?'':' · '+sets.find(s=>s.id===c[0]).n} ×${qty(c)-1}`))});
+  else if(b.id==='lr')list('Repetidas',(S?by.get(S.id):mine().flatMap(k=>by.get(k))).filter(c=>qty(c)>1).map(c=>`${num(c)} ${c[2]}${S?'':' · '+setDe(c).n} ×${qty(c)-1}`))});
 function list(t,L){if(!L.length)return toast('No hay ninguna carta en esa lista.');$('dtN').textContent=t;$('dtT').value=t+'\n'+L.join('\n');$('dt').showModal()}
 $('dtX').onclick=()=>$('dt').close();$('dtC').onclick=async()=>{try{await navigator.clipboard.writeText($('dtT').value);$('dt').close();toast('Lista copiada')}catch{$('dtT').select();toast('Mantén pulsado el texto para copiarlo')}};
 
-function card(c){cur=c;const s=sets.find(s=>s.id===c[0]),p=last(c);$('dcN').textContent=c[2];$('dcI').textContent=[s.n,c[0]==='sellado'?'':'n.º '+num(c),RA[c[3].toLowerCase()]||c[3]].filter(Boolean).join(' · ');
+function card(c){cur=c;const s=setDe(c),p=last(c);$('dcN').textContent=c[2];$('dcI').textContent=[s.n,c[0]==='sellado'?'':'n.º '+num(c),RA[c[3].toLowerCase()]||c[3]].filter(Boolean).join(' · ');
   $('dcP').innerHTML=(p==null?'Sin precio de mercado':'Precio de mercado: '+eur(p))+`. Tienes ${qty(c)}.`+[7,30].map(n=>{const x=chg(c,n);return x?`<br>${n} días: ${pct(x.p)} (antes ${eur(x.a)})`:''}).join('');$('dcB').hidden=c[0]!=='sellado';$('dcK').value=rec(c).k==null?'':String(rec(c).k).replace('.',',');$('dcV').value=rec(c).p==null?'':String(rec(c).p).replace('.',',');
   const f=c[8]||(s.l&&s.a&&s.id!=='30th-rgb'&&/^\d+$/.test(c[1])?`https://limitlesstcg.com/cards/es/${encodeURIComponent(s.a)}/${+c[1]}`:'');$('dcF').hidden=!f;if(f)$('dcF').href=f;
   verFoto();$('dcM').hidden=!c[5];if(c[5])$('dcM').href='https://www.cardmarket.com/es/Pokemon/Products?idProduct='+c[5];$('dc').showModal()}
@@ -272,7 +274,8 @@ $('gF').onsubmit=async e=>{e.preventDefault();const k=$('gK').value.trim(),v=cla
   catch(x){clave=v;$('gI').textContent=x.st?'Esa clave no puede escribir en el repositorio. Revisa que tenga permiso «Contents: Read and write» solo en '+GH.r+'.':'No hay conexión con GitHub. Prueba otra vez.'}$('gS').disabled=false};
 async function start(){
   try{[sets,cards]=await Promise.all([get('sets.json'),get('cartas.json',1)])}catch{return msg('No se ha podido cargar el catálogo. Comprueba la conexión y vuelve a abrir la app.',true)}
-  for(const c of cards){if(!by.has(c[0]))by.set(c[0],[]);by.get(c[0]).push(c);idx.set(id(c),c)}
+  for(const c of cards){const g=grupo(c);if(!by.has(g))by.set(g,[]);by.get(g).push(c);idx.set(id(c),c)}
+  const b30=sets.findIndex(s=>s.id==='30th');sets.splice(b30,1,{...sets[b30],n:'Celebración 30.º: cartas 1 a 128'},{...sets[b30],id:'30th-s',n:'Celebración 30.º: cartas 129 a 158'});
   sets=sets.filter(s=>by.has(s.id));points([]);loaded=true;if(clave)assets=subeFoto;
   db={doc:p=>{const k=p.split('/')[1],w=async d=>apunta(k,d);return{update:w,set:w}}};
   modo();draw();msg('Cargando tu colección…');await trae()}
