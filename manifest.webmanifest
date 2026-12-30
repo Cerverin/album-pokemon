@@ -9,12 +9,12 @@
  "theme_color": "#1c1822",
  "icons": [
   {
-   "src": "criatura-192.png",
+   "src": "sobre-192.png",
    "sizes": "192x192",
    "type": "image/png"
   },
   {
-   "src": "criatura-512.png",
+   "src": "sobre-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
