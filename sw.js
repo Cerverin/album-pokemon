@@ -1,5 +1,5 @@
 // Guarda la app para abrirla sin conexión. Los datos los guarda la propia página.
-const C='album-v4',B=['./','index.html','sets.json','cartas.json','manifest.webmanifest','sobre-192.png'];
+const C='album-v5',B=['./','index.html','sets.json','cartas.json','manifest.webmanifest','album-192.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(B)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('album-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;
