@@ -21,18 +21,20 @@ input,select,textarea{min-height:44px;width:100%;border:1.5px solid var(--line);
 </style></head><body>
 <style>
 header{background:#1c1822;padding-block:16px}
+#gA{background:none;border:1.5px solid var(--line)}#gA.on{border-color:var(--up);color:var(--up);background:none}header h1{flex:1}
 header .t{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 nav{display:flex;gap:6px}nav a{min-height:44px;padding:8px 14px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:700;display:flex;align-items:center}
 nav a[aria-current=page]{background:var(--sun);color:var(--k)}@media(max-width:560px){nav{width:100%;justify-content:space-between;gap:2px}nav a{padding:8px 9px;font-size:15px}header h1{font-size:24px}}
+header .t h1{order:0}@media(min-width:561px){#gA{order:3}}
 .act{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding-top:12px}.act p{font-size:14px;line-height:1.35;color:var(--mut)}.act b{color:var(--ink);font-weight:500}
 #vis{padding-top:14px;color:var(--mut)}
 .ro :is(#fill,#dcU,#dcB,#dcE,#dcS,.c .q button,.c.no .q){display:none!important}.ro .c .q{grid-template-columns:1fr;padding-block:6px}.ro #dc .row:last-child>*{flex:1}
 #msg{padding-block:12px;color:var(--mut)}#msg.bad{color:var(--red);font-weight:500}
 main{padding-block:20px 90px}
 </style>
-<header><div class="w"><div class="t"><h1>Mi álbum Pokémon</h1><nav><a href="#inicio">Resumen</a><a href="#colecciones">Cartas</a><a href="#sellado">Sellado</a><a href="#repetidas">Repetidas</a></nav></div></div></header>
+<header><div class="w"><div class="t"><h1>Mi álbum Pokémon</h1><button id="gA">Entrar</button><nav><a href="#inicio">Resumen</a><a href="#colecciones">Cartas</a><a href="#sellado">Sellado</a><a href="#repetidas">Repetidas</a></nav></div></div></header>
 <div class="w act"><p id="acT">Cargando…</p><button id="acB">Actualizar</button></div>
-<div class="w" id="vis" hidden><p>Estás viendo este álbum en modo lectura. Solo su dueño puede cambiarlo.</p></div>
+<div class="w" id="vis" hidden><p>Estás viendo este álbum en modo lectura. Si es tuyo, pulsa «Entrar» para cambiarlo.</p></div>
 <div class="w"><p id="msg" role="status">Cargando el catálogo…</p></div>
 <style>
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-block:14px}.tools.h{flex-wrap:nowrap;overflow-x:auto;padding:3px;margin-inline:-3px}.tools.h>*{flex:none}.tools>input{flex:1 1 220px;width:auto}.tools>select{flex:0 1 190px;width:auto}
@@ -77,8 +79,11 @@ dialog p{margin-block:6px;color:var(--mut)}dialog label{display:block;font-weigh
 <div id="dcB"><label for="dcK">Lo que pagué por unidad (€)</label><input id="dcK" inputmode="decimal" autocomplete="off" placeholder="Opcional"></div>
 <div class="row"><a class="b" id="dcF" target="_blank" rel="noopener">Ver ficha</a><a class="b" id="dcM" target="_blank" rel="noopener">Cardmarket</a></div>
 <div class="row"><button id="dcX">Cerrar</button><button id="dcS" class="pri">Guardar</button></div></dialog>
-<footer class="w" style="padding-bottom:40px"><button id="gA">Entrar para editar</button></footer>
-<dialog id="dg" aria-labelledby="dgN"><h2 id="dgN">Editar el álbum</h2><form id="gF"><p id="gI">Pega tu clave de GitHub. Se guarda solo en este dispositivo.</p><label for="gK">Clave</label><input id="gK" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="row"><button type="button" id="gX">Cerrar</button><button class="pri" id="gS">Entrar</button></div></form></dialog>
+<dialog id="dg" aria-labelledby="dgN"><h2 id="dgN" tabindex="-1" autofocus style="outline:0">Mi cuenta</h2>
+<form id="gF"><p id="gI"></p><input id="gU" name="username" type="text" autocomplete="username" value="album-pokemon" readonly aria-label="Usuario"><label for="gK">Clave</label><input id="gK" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false">
+<div class="row"><button type="button" id="gX">Cerrar</button><button class="pri" id="gS">Entrar</button></div>
+<details style="margin-top:14px"><summary>¿Aún no tienes clave?</summary><ol style="padding-left:20px;margin:0 0 12px"><li>Abre <a href="https://github.com/settings/personal-access-tokens/new?name=Album%20Pokemon&amp;target_name=Cerverin&amp;expires_in=365&amp;contents=write" target="_blank" rel="noopener" style="color:var(--sun)">esta página de GitHub</a> con tu cuenta.</li><li>En «Repository access», marca «Only select repositories» y elige solo album-pokemon.</li><li>En los permisos, comprueba que «Contents» está en «Read and write».</li><li>Genera la clave, cópiala y pégala aquí.</li></ol></details></form>
+<div id="gD" hidden><p>Has entrado. Puedes cambiar cartas, precios, sellado y fotos desde este dispositivo.</p><div class="row"><button id="gZ">Cerrar</button><button id="gO">Salir de este dispositivo</button></div></div></dialog>
 <dialog id="df" aria-labelledby="dfN"><h2 id="dfN">Rellenar por números</h2><p>Escribe los números separados por guiones, comas o espacios. Para un tramo usa «a»: 1 a 20.</p>
 <label for="dfM">Estas cartas…</label><select id="dfM"><option value="f">me faltan, y tengo todas las demás</option><option value="t">las tengo</option><option value="r">las tengo repetidas (suma una copia)</option></select>
 <label for="dfT">Números</label><textarea id="dfT" rows="4" placeholder="22-26-64-78-90"></textarea><p id="dfI" role="status"></p>
@@ -256,8 +261,8 @@ async function api(u,o={}){const r=await fetch(API+u,{cache:'no-store',...o,head
 async function lee(f,ya){if(clave&&!falloClave){try{const d=await api(`/contents/${f}?ref=${rama}`);return{j:JSON.parse(de64(d.content)),sha:d.sha}}catch(e){if(e.st===401)claveMala();else if(!e.st)throw e}}
   if(ya&&(!clave||falloClave))try{const r=await fetch(`${API}/contents/${f}?ref=${rama}`,{cache:'no-store',headers:{Accept:'application/vnd.github.raw+json'}});if(r.ok)return{j:await r.json()}}catch{}
   const r=await fetch(`${RAW}/${f}?t=${Math.floor(Date.now()/6e4)}`,{cache:'no-store'});if(!r.ok)throw Error(f);return{j:await r.json()}}
-function claveMala(){falloClave=true;modo();msg('La clave de GitHub no vale o ha caducado. Pulsa «Entrar para editar» y pega una nueva.',true)}
-function modo(){const a=ro;ro=!live||!clave||falloClave;document.body.classList.toggle('ro',ro);$('vis').hidden=!live||!!clave;$('gA').textContent=clave&&!falloClave?'Cerrar edición en este dispositivo':'Entrar para editar';return a!==ro}
+function claveMala(){falloClave=true;modo();msg('La clave de GitHub no vale o ha caducado. Pulsa «Entrar» y pega una nueva.',true)}
+function modo(){const a=ro;ro=!live||!clave||falloClave;document.body.classList.toggle('ro',ro);$('vis').hidden=!live||!!clave;$('gA').textContent=clave&&!falloClave?'Editando':'Entrar';$('gA').classList.toggle('on',!!clave&&!falloClave);return a!==ro}
 function aplica(){const v=une(col,pend);srv=new Map(Object.entries(v).map(([k,x])=>[k,x.c||{}]));points(Object.entries(pre));modo();
   if(view==='inicio'||(view==='colecciones'&&!find)||!document.querySelector('.c'))body();else paint()}
 // Los precios los revisa una tarea a estas horas de Madrid; la app solo lee el resultado
@@ -277,7 +282,10 @@ async function guarda(){if(guardando||!clave||falloClave||!Object.keys(pend).len
   if(ok){msg('');if(Object.keys(pend).length)guarda()}else msg('Sin conexión: tus cambios están en este dispositivo y se guardarán al recuperarla.')}
 addEventListener('online',()=>{guarda();trae()});document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(tg);guarda()}else if(loaded)trae()});
 const subeFoto={upload:async b=>{const i='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d=await new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(b)});await api(`/contents/fotos/${i}.jpg`,{method:'PUT',body:JSON.stringify({message:'Añade una foto',content:d,branch:rama})});return{id:i}}};
-$('gA').onclick=()=>{if(clave&&!falloClave){if(Object.keys(pend).length)return toast('Espera a que se guarden los cambios.');clave='';LS.s('clave',null);assets=null;modo();body();return toast('Este dispositivo ya no puede editar')}$('gK').value='';$('gI').textContent='Pega tu clave de GitHub. Se guarda solo en este dispositivo.';$('dg').showModal()};
+const AY='Entra para poder modificar el álbum. La clave se guarda solo en este dispositivo.';
+$('gA').onclick=()=>{const d=clave&&!falloClave;$('gF').hidden=d;$('gD').hidden=!d;$('gK').value='';$('gI').textContent=AY;$('dg').showModal()};
+$('gZ').onclick=()=>$('dg').close();
+$('gO').onclick=()=>{if(Object.keys(pend).length||guardando){$('dg').close();return toast('Espera a que se guarden los cambios.')}clave='';LS.s('clave',null);assets=null;$('dg').close();modo();body();toast('Has salido. Este dispositivo ya no puede editar')};
 $('gX').onclick=()=>$('dg').close();
 $('gF').onsubmit=async e=>{e.preventDefault();const k=$('gK').value.trim(),v=clave;if(!k)return;$('gS').disabled=true;$('gI').textContent='Comprobando…';clave=k;
   try{await api('/git/blobs',{method:'POST',body:JSON.stringify({content:'prueba',encoding:'utf-8'})});falloClave=false;LS.s('clave',k);assets=subeFoto;$('gK').value='';$('dg').close();msg('');await trae();modo();body();toast('Ya puedes editar')}
