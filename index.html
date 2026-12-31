@@ -20,7 +20,9 @@ input,select,textarea{min-height:44px;width:100%;border:1.5px solid var(--line);
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-header{background:#1c1822;padding-block:16px}
+header{background:#1c1822;padding-block:16px;position:sticky;top:0;z-index:4;box-shadow:0 1px 0 var(--line)}
+/* En el móvil el título se va al bajar y el menú se queda fijo */
+@media(max-width:560px){header{top:-62px;padding-bottom:8px}}
 #gA{background:none;border:1.5px solid var(--line)}#gA.on{border-color:var(--up);color:var(--up);background:none}header h1{flex:1}
 header .t{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 nav{display:flex;gap:6px}nav a{min-height:44px;padding:8px 14px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:700;display:flex;align-items:center}
