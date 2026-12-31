@@ -24,12 +24,14 @@ header{background:#1c1822;padding-block:16px}
 header .t{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 nav{display:flex;gap:6px}nav a{min-height:44px;padding:8px 14px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:700;display:flex;align-items:center}
 nav a[aria-current=page]{background:var(--sun);color:var(--k)}@media(max-width:560px){nav{width:100%;justify-content:space-between;gap:2px}nav a{padding:8px 9px;font-size:15px}header h1{font-size:24px}}
+.act{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding-top:12px}.act p{font-size:14px;line-height:1.35;color:var(--mut)}.act b{color:var(--ink);font-weight:500}
 #vis{padding-top:14px;color:var(--mut)}
 .ro :is(#fill,#dcU,#dcB,#dcE,#dcS,.c .q button,.c.no .q){display:none!important}.ro .c .q{grid-template-columns:1fr;padding-block:6px}.ro #dc .row:last-child>*{flex:1}
 #msg{padding-block:12px;color:var(--mut)}#msg.bad{color:var(--red);font-weight:500}
 main{padding-block:20px 90px}
 </style>
 <header><div class="w"><div class="t"><h1>Mi álbum Pokémon</h1><nav><a href="#inicio">Resumen</a><a href="#colecciones">Cartas</a><a href="#sellado">Sellado</a><a href="#repetidas">Repetidas</a></nav></div></div></header>
+<div class="w act"><p id="acT">Cargando…</p><button id="acB">Actualizar</button></div>
 <div class="w" id="vis" hidden><p>Estás viendo este álbum en modo lectura. Solo su dueño puede cambiarlo.</p></div>
 <div class="w"><p id="msg" role="status">Cargando el catálogo…</p></div>
 <style>
@@ -169,7 +171,7 @@ function resumen(e){
 <section><h2>Suben</h2>${S1.map(([c],i)=>topRow(c,i+1)).join('')||'<p class="none">Ninguna con histórico ha subido en este periodo.</p>'}<h2 style="margin-top:28px">Bajan</h2>${B1.map(([c],i)=>topRow(c,i+1)).join('')||'<p class="none">Ninguna con histórico ha bajado en este periodo.</p>'}</section></div>
 <div class="two"><section><h2>Sellado</h2><p class="sum">${selTxt()}</p>${Z.map((c,i)=>topRow(c,i+1)).join('')}</section><section><h2>Evolución del valor</h2><p class="sum">Con lo que tienes ahora, a los precios de cada fecha.</p>${dias.length>1?'<svg id="ch" role="img" aria-label="Evolución del valor total"></svg>':`<p class="none">Primer registro completo: ${fecha(dias[0])}, con ${eur(tot)}. La línea aparecerá con la siguiente actualización de precios.</p>`}</section></div>
 <section><h2>Colecciones</h2>${A30.map(k=>setRow(sets.find(s=>s.id===k))).join('')}</section>
-<p class="sum" style="margin-top:20px">Precios actualizados el ${fecha(dias[dias.length-1])}. Celebración 30.º y Clásica: anuncio Near Mint en español más barato de Cardmarket. Sellado: el más barato en español o, si no hay, en inglés. Con ≈ (promos y McDonald's): orientativo, no específico del español.</p>`;
+<p class="sum" style="margin-top:20px">Celebración 30.º y Clásica: anuncio Near Mint en español más barato de Cardmarket. Sellado: el más barato en español o, si no hay, en inglés. Con ≈ (promos y McDonald's): orientativo, no específico del español.</p>`;
   chart(T)}
 function chart(T){const g=$('ch');if(!g)return;const W=g.clientWidth||320,HH=190,V=dias.map(f=>T.reduce((t,c)=>t+(rec(c).p??at(c,f)??0)*qty(c),0)),lo=Math.min(...V),hi=Math.max(...V),pad=(hi-lo)*.15||hi*.05,t0=Date.parse(dias[0]),t1=Date.parse(dias[dias.length-1]),x=i=>8+(W-16)*(Date.parse(dias[i])-t0)/(t1-t0),y=v=>150-120*(v-lo+pad)/(hi-lo+2*pad);
   g.setAttribute('viewBox',`0 0 ${W} ${HH}`);g.innerHTML=`<polyline fill="none" stroke="#ffd21f" stroke-width="3" points="${V.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>${V.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="#ffd21f"/>`).join('')}<text x="4" y="180">${fecha(dias[0])}</text><text x="${W-4}" y="180" text-anchor="end">${fecha(dias[dias.length-1])}</text><text x="4" y="16">${eur(V[0])}</text><text x="${W-4}" y="16" text-anchor="end">${eur(V[V.length-1])}</text>`}
@@ -251,14 +253,22 @@ let clave=LS.g('clave')||'',col={},pre={},pend=JSON.parse(LS.g('pend')||'{}'),gu
 const une=(a,b)=>{const r={...a};for(const k in b)r[k]={c:merge(r[k]?.c,b[k].c)};return r},
 b64=t=>{const b=new TextEncoder().encode(t);let o='';for(const x of b)o+=String.fromCharCode(x);return btoa(o)},de64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 async function api(u,o={}){const r=await fetch(API+u,{cache:'no-store',...o,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+clave,...o.headers}});if(!r.ok){const e=Error('HTTP '+r.status);e.st=r.status;throw e}return r.json()}
-async function lee(f){if(clave&&!falloClave){try{const d=await api(`/contents/${f}?ref=${rama}`);return{j:JSON.parse(de64(d.content)),sha:d.sha}}catch(e){if(e.st===401)claveMala();else if(!e.st)throw e}}
+async function lee(f,ya){if(clave&&!falloClave){try{const d=await api(`/contents/${f}?ref=${rama}`);return{j:JSON.parse(de64(d.content)),sha:d.sha}}catch(e){if(e.st===401)claveMala();else if(!e.st)throw e}}
+  if(ya&&(!clave||falloClave))try{const r=await fetch(`${API}/contents/${f}?ref=${rama}`,{cache:'no-store',headers:{Accept:'application/vnd.github.raw+json'}});if(r.ok)return{j:await r.json()}}catch{}
   const r=await fetch(`${RAW}/${f}?t=${Math.floor(Date.now()/6e4)}`,{cache:'no-store'});if(!r.ok)throw Error(f);return{j:await r.json()}}
 function claveMala(){falloClave=true;modo();msg('La clave de GitHub no vale o ha caducado. Pulsa «Entrar para editar» y pega una nueva.',true)}
 function modo(){const a=ro;ro=!live||!clave||falloClave;document.body.classList.toggle('ro',ro);$('vis').hidden=!live||!!clave;$('gA').textContent=clave&&!falloClave?'Cerrar edición en este dispositivo':'Entrar para editar';return a!==ro}
 function aplica(){const v=une(col,pend);srv=new Map(Object.entries(v).map(([k,x])=>[k,x.c||{}]));points(Object.entries(pre));modo();
   if(view==='inicio'||(view==='colecciones'&&!find)||!document.querySelector('.c'))body();else paint()}
-async function trae(){try{const [a,b]=await Promise.all([lee('coleccion.json'),lee('precios.json')]);if(guardando)return;col=a.j;pre=b.j;LS.s('copia',JSON.stringify([col,pre]));live=true;if(!falloClave)msg('');aplica();if(Object.keys(pend).length)guarda()}
-  catch{if(live)return msg('Sin conexión. Ves la última copia guardada en este dispositivo.');let c=null;try{c=JSON.parse(LS.g('copia'))}catch{}if(c){[col,pre]=c;live=true;aplica();msg('Sin conexión. Ves la última copia guardada en este dispositivo.')}else msg('No se ha podido cargar la colección. Comprueba la conexión.',true)}}
+// Los precios los revisa una tarea a estas horas de Madrid; la app solo lee el resultado
+const REV=['8:37','20:37'];let leido=null;
+const hora=d=>d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+function estado(){const rev=new Date(pre._revisado||NaN),hoy=new Date,dia=d=>d.toDateString()===hoy.toDateString()?'hoy':d.toLocaleDateString('es-ES',{day:'numeric',month:'numeric'});
+  $('acT').innerHTML=`Precios del <b>${fecha(dias[dias.length-1])}</b>${isNaN(rev)?'':`, revisados ${dia(rev)} a las ${hora(rev)}`}. Se revisan <b>2 veces al día</b>, a las ${REV.join(' y ')} (hora de Madrid).`+(leido?` Datos cargados a las ${hora(leido)}.`:'')}
+$('acB').onclick=async()=>{const b=$('acB'),a=JSON.stringify([col,pre]);b.disabled=true;b.textContent='Actualizando…';await guarda();const ok=await trae(true);b.disabled=false;b.textContent='Actualizar';toast(!ok?'No se ha podido actualizar. Comprueba la conexión.':JSON.stringify([col,pre])===a?'Ya tenías lo último':'Datos nuevos cargados')};
+setInterval(()=>{if(!document.hidden&&loaded&&!document.querySelector('dialog[open]'))trae()},3e5);
+async function trae(ya){try{const [a,b]=await Promise.all([lee('coleccion.json',ya),lee('precios.json',ya)]);if(guardando)return true;leido=new Date;col=a.j;pre=b.j;LS.s('copia',JSON.stringify([col,pre]));live=true;if(!falloClave)msg('');aplica();estado();if(Object.keys(pend).length)guarda();return true}
+  catch{if(live)return void msg('Sin conexión. Ves la última copia guardada en este dispositivo.');let c=null;try{c=JSON.parse(LS.g('copia'))}catch{}if(c){[col,pre]=c;live=true;aplica();estado();msg('Sin conexión. Ves la última copia guardada en este dispositivo.')}else msg('No se ha podido cargar la colección. Comprueba la conexión.',true)}}
 function apunta(k,d){pend=une(pend,{[k]:d});LS.s('pend',JSON.stringify(pend));clearTimeout(tg);tg=setTimeout(guarda,1500)}
 async function guarda(){if(guardando||!clave||falloClave||!Object.keys(pend).length)return;guardando=true;const p=pend;pend={};let ok=false;msg('Guardando…');
   for(let i=0;i<4&&!ok;i++)try{const d=await api(`/contents/coleccion.json?ref=${rama}`),n=une(JSON.parse(de64(d.content)),p);await api('/contents/coleccion.json',{method:'PUT',body:JSON.stringify({message:'Actualiza la colección',content:b64(JSON.stringify(n,null,1)),sha:d.sha,branch:rama})});col=n;ok=true}
